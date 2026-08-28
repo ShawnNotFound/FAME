@@ -1,0 +1,13 @@
+torch==2.6.0
+torchaudio==2.6.0
+transformers>=4.48
+peft>=0.15
+huggingface_hub
+safetensors
+numpy
+scipy
+soundfile
+pyyaml
+pyarrow
+matplotlib
+requests

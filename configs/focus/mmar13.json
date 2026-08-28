@@ -1,0 +1,15 @@
+{
+  "signal_quality": " Focus on the acoustic signal quality — frequency, amplitude, duration, and any distortion or reverberation.",
+  "anomaly": " Focus on any irregular, unexpected, or out-of-place sounds.",
+  "spatial": " Focus on the spatial direction, movement, and proximity of the sound sources.",
+  "temporal": " Focus on the sequence and timing relationships between the events.",
+  "counting": " Focus on counting the number of discrete acoustic events.",
+  "music_theory": " Focus on the musical structure — harmony, tonality, and modulation.",
+  "environmental": " Focus on inferring the setting or environment from the acoustic cues.",
+  "correlation": " Focus on how the sounds relate to emotional or physical states.",
+  "content": " Focus on the factual content of any speech.",
+  "emotion_intent": " Focus on the speaker's emotion and intention.",
+  "speaker": " Focus on the speaker's identity and characteristics.",
+  "language_culture": " Focus on the language spoken and any cultural markers.",
+  "aesthetic": " Focus on the aesthetic quality, musical genre, or style."
+}

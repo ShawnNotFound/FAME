@@ -1,0 +1,8 @@
+{
+  "sound": " Focus on the sound occurring in the audio.",
+  "source": " Focus on the specific instrument or sound source in the audio.",
+  "emotion": " Focus on the emotion, tone, and manner of expression in the audio.",
+  "scene": " Focus on the acoustic scene, environment, or location of the audio.",
+  "pitch": " Focus on the pitch and melody — whether the sounds are high or low.",
+  "speech_words": " Focus on the words being spoken, if any."
+}

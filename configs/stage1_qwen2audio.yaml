@@ -1,0 +1,60 @@
+# Stage 1: aspect expert training.
+# The shared audio encoder is a frozen copy of the host model's audio tower; five trainable
+# adapters and their auxiliary heads sit on top, routed by the row's aspect label.
+seed: 1234
+output_dir: runs/stage1/qwen2audio
+
+model:
+  backbone: qwen
+  model_name_or_path: Qwen/Qwen2-Audio-7B-Instruct
+  trust_remote_code: true
+  torch_dtype: bf16      # training precision; the expert adapters and projector stay fp32
+  gradient_checkpointing: true
+
+audio:
+  sample_rate: 16000
+  max_duration_seconds: 10.0
+  crop_mode_train: random
+  crop_mode_eval: center
+
+moe:
+  expert_names: [event, entity, structure, modifier, relation]
+  expert_init:
+    shared_backbone: qwen_audio
+    model_name_or_path: Qwen/Qwen2-Audio-7B-Instruct
+    freeze_backbone: true
+  hidden_size: 1024
+  dropout: 0.1
+  aux_num_labels:      # class counts of each aspect corpus
+    event: 466
+    entity: 13
+    structure: 4
+    modifier: 10
+    relation: 4
+
+projector:
+  projector_type: mlp
+  input_size: 1024
+  num_audio_tokens: 32
+  dropout: 0.1
+
+losses:
+  lambda_aux: 0.2
+
+training:
+  batch_size: 1
+  eval_batch_size: 1
+  max_steps: 5000
+  learning_rate: 1.0e-4
+  weight_decay: 0.01
+  gradient_accumulation_steps: 8
+  max_grad_norm: 1.0
+  save_every_steps: 1000
+
+logging:
+  log_every_steps: 10
+
+data:
+  train_manifest: data/aspect/aspect_train_manifest.jsonl
+  val_manifest: data/aspect/aspect_val_manifest.jsonl
+  num_workers: 0

@@ -1,0 +1,108 @@
+# Where each raw corpus lives, and which aspect it supervises.
+seed: 1234
+val_fraction: 0.1
+output:
+  manifest_dir: data/aspect
+sources:
+  esc50:
+    enabled: true
+    dataset_name: ESC50
+    metadata_csv: data/raw/esc50/metadata.csv
+    audio_dir: data/raw/esc50/audio
+    max_rows: null
+  audioset:
+    enabled: true
+    dataset_name: AudioSet
+    metadata_csv: data/raw/audioset/metadata.csv
+    audio_root: data/raw/audioset/audio
+    ontology_json: null
+    id_column: YTID
+    label_column: positive_labels
+    path_column: audio_path
+    extension: .wav
+    max_rows: null
+  voxceleb:
+    enabled: true
+    dataset_name: MiniVoxCeleb1
+    root: data/raw/voxceleb_mini/audio
+    max_rows: null
+  mir:
+    enabled: true
+    dataset_name: NSynthInstrument
+    metadata_csv: data/raw/nsynth_instrument/metadata.csv
+    audio_root: data/raw/nsynth_instrument/audio
+    path_column: audio_path
+    instrument_column: instrument
+    id_column: id
+    delimiter: null
+    max_rows: null
+  dcase:
+    enabled: true
+    dataset_name: DCASE2016Task2
+    metadata: data/raw/dcase2016_task2/events.tsv
+    audio_root: data/raw/dcase2016_task2/audio
+    delimiter: "\t"
+    filename_column: filename
+    onset_column: onset
+    offset_column: offset
+    label_column: event_label
+    question: How many annotated sound-event classes are present in this audio?
+    structure_options:
+    - no annotated sound-event class
+    - one annotated sound-event class
+    - two annotated sound-event classes
+    - three or more annotated sound-event classes
+    max_rows: null
+    note: >
+      This is a third-party repackaging of DCASE 2016 Task 2 labelled "test", whose onset and
+      offset annotations are flattened to the whole clip. It is what the structure expert
+      reported in the paper was trained on, so it is enabled here for reproducibility. The
+      official development release is available as the dcase_dev source below; swapping to it
+      changes the structure slice and therefore the results.
+  vad:
+    enabled: true
+    dataset_name: OrationVAD
+    metadata: data/raw/oration_vad/vad.tsv
+    audio_root: data/raw/oration_vad/audio
+    delimiter: "\t"
+    filename_column: filename
+    onset_column: onset
+    offset_column: offset
+    label_column: label
+    question: How many active speech regions are annotated in this audio?
+    structure_options:
+    - no annotated active speech region
+    - one annotated active speech region
+    - two annotated active speech regions
+    - three or more annotated active speech regions
+    max_rows: null
+  iemocap:
+    enabled: true
+    dataset_name: IEMOCAP
+    metadata_csv: data/raw/iemocap/metadata.csv
+    audio_root: data/raw/iemocap/audio
+    path_column: audio_path
+    emotion_column: emotion
+    id_column: id
+    delimiter: null
+    max_rows: null
+  dcase_dev:
+    enabled: false
+    dataset_name: DCASE2016Task2Dev
+    split: development
+    metadata: data/raw/dcase2016_task2_dev/events.tsv
+    audio_root: data/raw/dcase2016_task2_dev/audio
+    delimiter: "\t"
+    filename_column: filename
+    onset_column: onset
+    offset_column: offset
+    label_column: event_label
+    group_column: group
+relation:
+  enabled: true
+  train_pairs: 1000
+  val_pairs: 100
+  mixture_dir: data/relation_mixtures
+  sample_rate: 16000
+  gap_seconds: 0.25
+  clip_seconds: 3.0

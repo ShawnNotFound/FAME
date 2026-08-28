@@ -1,0 +1,36 @@
+# Datasets, manifests and audio built by data_prep/
+/data/
+
+# Training runs, checkpoints and prediction dumps
+/runs/
+/preds/
+*.ckpt
+*.pt
+*.pth
+*.bin
+*.safetensors
+
+# Logs and generated reports
+*.log
+/logs/
+
+# Local credentials and environment
+.env
+*.token
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store

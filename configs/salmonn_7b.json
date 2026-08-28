@@ -1,0 +1,6 @@
+{
+  "llama": "lmsys/vicuna-7b-v1.5",
+  "whisper": "openai/whisper-large-v2",
+  "beats": "PATH/TO/BEATs_iter3_plus_AS2M_finetuned_on_AS2M_cpt2.pt",
+  "ckpt": "PATH/TO/salmonn_7b_v0.pth"
+}

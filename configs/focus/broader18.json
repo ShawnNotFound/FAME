@@ -1,0 +1,20 @@
+{
+  "sound": " Focus on the sound occurring in the audio.",
+  "source": " Focus on the specific instrument or sound source in the audio.",
+  "structure": " Focus on how the audio is structured and how many distinct events occur.",
+  "emotion": " Focus on the emotion, tone, and manner of expression in the audio.",
+  "temporal": " Focus on the temporal order and relationships between events in the audio.",
+  "scene": " Focus on the acoustic scene, environment, or location of the audio.",
+  "spatial": " Focus on the direction, distance, and spatial position of the sound sources.",
+  "speaker_traits": " Focus on the speaker's gender, age, or identity.",
+  "prosody": " Focus on the prosody — the intonation, stress, and speaking rate.",
+  "pitch": " Focus on the pitch and melody — whether the sounds are high or low.",
+  "rhythm": " Focus on the rhythm, tempo, and repeating patterns.",
+  "genre": " Focus on the musical genre or style.",
+  "loudness": " Focus on the loudness and dynamics — the loudest and quietest moments.",
+  "timbre": " Focus on the timbre, texture, and quality of the sound.",
+  "material": " Focus on the material or physical object and action that produced the sound.",
+  "foreground_background": " Focus on separating the foreground sounds from the background sounds.",
+  "quality": " Focus on the audio quality, recording conditions, background noise, and artifacts.",
+  "speech_words": " Focus on the words being spoken, if any."
+}

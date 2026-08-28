@@ -1,0 +1,30 @@
+# Stage 2: routing, projector, LLM LoRA, and the auxiliary correctness objective.
+# `stage1.checkpoint` supplies the expert bank; the MoE is always rebuilt from that
+# checkpoint's own config, so the experts cannot be silently swapped by editing this file.
+seed: 1234
+
+stage1:
+  checkpoint: runs/stage1/omni/checkpoints/step_00005000.ckpt
+
+router_input:
+  include_question: true
+  include_options: false
+
+audio:
+  sample_rate: 16000
+  max_duration_seconds: 30.0
+  crop_mode_train: random
+  crop_mode_eval: center
+
+training:
+  batch_size: 1
+  eval_batch_size: 1
+
+data:
+  train_manifest: data/router/router_train_manifest.jsonl
+  val_manifest: data/router/router_val_manifest.jsonl
+  num_workers: 0
+
+model_override:
+  backbone: omni
+  model_name_or_path: Qwen/Qwen2.5-Omni-3B

@@ -1,0 +1,14 @@
+{
+  "loudness": " Focus on the loudness and dynamics — how loud or soft the sounds are and how the intensity changes.",
+  "pitch": " Focus on the pitch and melody — whether the sounds are high or low.",
+  "timbre": " Focus on the timbre, texture, and quality of the sound.",
+  "rhythm": " Focus on the rhythm, tempo, and repeating patterns.",
+  "genre": " Focus on the musical genre or style.",
+  "material": " Focus on the material or physical object and action that produced the sound.",
+  "foreground_background": " Focus on separating the foreground sounds from the background sounds.",
+  "scene": " Focus on the acoustic scene, environment, or location of the audio.",
+  "spatial": " Focus on the spatial position — the direction, distance, and movement of the sound sources.",
+  "speaker_traits": " Focus on the speaker's gender, age, or identity.",
+  "prosody": " Focus on the prosody — the intonation, stress, and speaking rate.",
+  "speech_words": " Focus on the words being spoken, if any."
+}
