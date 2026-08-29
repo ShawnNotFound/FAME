@@ -6,9 +6,8 @@ Supervision for Audio Reasoning**.
 The repository contains the training pipeline, the evaluation harness, the manifest builders for
 every corpus and benchmark used, and the analysis code behind the tables and figures.
 
-Every step is run explicitly. There are no wrapper scripts: a full reproduction is a training run
-per arm followed by one evaluation call per benchmark, and each of those is a decision about
-checkpoints, GPUs and data paths that is better made deliberately than inherited from a default.
+A full reproduction is a training run per arm followed by one evaluation call per benchmark. Every
+step can be run on its own, and `scripts/` chains them per table for convenience.
 
 ## Setup
 
@@ -71,7 +70,8 @@ data/benchmarks/adqa/manifest.jsonl            ADQA
 
 Three runs, in order. `configs/stage1_<backbone>.yaml` and `configs/stage2_<backbone>.yaml` exist
 for each backbone in the paper: `qwen2audio`, `omni`, `af3`, `voxtral`, `ultravox`, `gemma3n`,
-`glm4voice`. The commands below use `qwen2audio`.
+`glm4voice`. The commands below use `qwen2audio`; `scripts/train_fame.sh qwen2audio` chains the
+same three runs together.
 
 **Stage 1 — aspect experts and the projector**, each expert routed by its row's aspect label.
 
@@ -163,8 +163,41 @@ python -m fame.analysis.results_table --preds preds/fame --rows qwen2audio
 
 ## Reproducing the tables
 
-Each table is a set of training runs plus four evaluation calls per run. The commands are the ones
-above with the flags listed here; nothing else changes between rows.
+`scripts/` has a runner per table and figure, with the shared paths and the two evaluation helpers
+in `scripts/common.sh`:
+
+| | runner |
+|---|---|
+| Table 1, FAME rows | `scripts/table1_fame_backbones.sh` |
+| Table 1, reference rows | `scripts/table1_native_models.sh` |
+| Table 2, step-by-step ladder | `scripts/table2_ladder.sh` |
+| Table 3, MoE strategy comparison | `scripts/table3_moe_comparison.sh` |
+| Table 4, focus lists | `scripts/table4_focus_lists.sh` |
+| Table 5, per-expert competence | `scripts/table5_expert_expertise.sh` |
+| Figure 2, attention allocation | `scripts/figure2_attention.sh` |
+| Tables 13-14, question families | `scripts/appendix_question_families.sh` |
+
+Three things worth saying before you use them.
+
+**Read the script first.** They are short, and each one hard-codes paths, checkpoint steps and
+which GPU things land on. If any of that does not match your setup you usually will not find out
+until something fails hours in, and the error at that point rarely points at what actually went
+wrong. Opening the file takes a minute and saves most of that.
+
+**Know what you are starting.** These are not quick. `table1_fame_backbones.sh` and
+`table3_moe_comparison.sh` are each well over 100 GPU-hours, and the full set is on the order of
+ten days on a single card. Nothing resumes mid-run, so a training run that dies at step 1,900
+starts over. Check you have the GPU time, the disk and the datasets in place before launching one.
+
+**Treat them as a convenience, not as the interface.** The Python commands above are what actually
+run the experiments; the scripts only chain them together with one set of paths and device
+assumptions. They have not been tested outside the setup they were written on, so we cannot
+promise they behave the same on yours, and they are not guaranteed to work as expected every time.
+If a script does something you did not expect, stop it and run the underlying `python -m ...` steps
+one at a time. That is where the real error surfaces, and it is what we would do ourselves.
+
+What each runner does is spelled out below: it is the commands from the previous sections with the
+flags listed per row, and nothing else changes between rows.
 
 ### Table 1 — seven backbones, native and after FAME training
 
@@ -296,4 +329,5 @@ fame/
   analysis/      attention, question families, result tables
 data_prep/       manifest builders for every corpus and benchmark
 configs/         one config per backbone per stage, plus the focus vocabularies
+scripts/         a runner per table and figure
 ```
