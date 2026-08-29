@@ -327,7 +327,7 @@ fame/
   training/      the three training entry points
   eval/          forced-choice scoring, metrics, evaluators
   analysis/      attention, question families, result tables
-data_prep/       manifest builders for every corpus and benchmark
+data_prep/       manifest builders for every corpus and benchmark, and a few example rows
 configs/         one config per backbone per stage, plus the focus vocabularies
 scripts/         a runner per table and figure
 ```
