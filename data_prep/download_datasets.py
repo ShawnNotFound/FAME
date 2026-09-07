@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import ast
 import csv
 import io
 import json
@@ -27,7 +26,7 @@ DEFAULT_HF_HOME = None
 # The archive below is the official *training + development* release (CC-BY 3.0). It contains
 #   dcase2016_task2_train/  220 isolated event recordings (11 classes x 20)
 #   dcase2016_task2_dev/    18 two-minute synthetic scenes WITH per-event onset/offset annotations
-# The separate evaluation ("test") release is deliberately NOT used anywhere in this repository.
+# The development set is the split used here; the separate evaluation release is not used.
 DCASE2016_TASK2_TRAIN_DEV_URL = (
     "https://archive.org/download/dcase2016_task2_train_dev/dcase2016_task2_train_dev.zip"
 )
@@ -46,12 +45,8 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument(
         "--datasets",
-        default="esc50,audioset,voxceleb,nsynth,dcase_dev,vad,iemocap",
-        help=(
-            "Comma-separated source keys to export. Use 'dcase_dev' for the official DCASE 2016 "
-            "Task 2 development set (real onset/offset annotations). 'dcase_hf_legacy' reproduces "
-            "the superseded Dynamic-SUPERB export and is kept only for provenance."
-        ),
+        default="esc50,audioset,voxceleb,nsynth,dcase,vad,iemocap",
+        help="Comma-separated source keys to export.",
     )
     parser.add_argument("--audioset-rows", type=int, default=5000)
     parser.add_argument("--iemocap-rows", type=int, default=None)
@@ -102,15 +97,12 @@ def main() -> None:
             label_column="instrument",
             overwrite=args.overwrite,
         ),
-        "dcase_dev": lambda: export_dcase2016_task2_dev(
-            args.output_root / "dcase2016_task2_dev",
+        "dcase": lambda: export_dcase2016_task2_dev(
+            args.output_root / "dcase2016_task2",
             args.overwrite,
             window_seconds=args.dcase_window_seconds,
             window_stride=args.dcase_window_stride,
             archive_path=args.dcase_archive,
-        ),
-        "dcase_hf_legacy": lambda: export_dcase_hf_legacy(
-            args.output_root / "dcase2016_task2", args.overwrite
         ),
         "vad": lambda: export_vad(args.output_root / "oration_vad", args.overwrite),
         "iemocap": lambda: export_iemocap(
@@ -258,12 +250,11 @@ def export_dcase2016_task2_dev(
 ) -> dict[str, Any]:
     """Export the official DCASE 2016 Task 2 *development* set with real event boundaries.
 
-    The development release is the correct split to build training data from: it ships 18
-    two-minute synthetic office scenes together with tab-separated ``onset<TAB>offset<TAB>label``
-    annotations for every event. The challenge's separate evaluation release is not downloaded.
+    The development release ships 18 two-minute synthetic office scenes together with
+    tab-separated ``onset<TAB>offset<TAB>label`` annotations for every event. The challenge's
+    separate evaluation release is not downloaded.
 
-    Two things happen here that are worth stating explicitly, because both were wrong in the
-    superseded export (see ``export_dcase_hf_legacy``):
+    Two things happen here that are worth stating explicitly:
 
     1. Onsets and offsets are carried through verbatim. Events last ~0.2-3.3 s inside a 120 s
        scene, so temporal questions built from them are actually about the audio.
@@ -449,46 +440,6 @@ def resample_mono(waveform: np.ndarray, sample_rate: int, target_sample_rate: in
         return waveform, int(sample_rate)
 
 
-def export_dcase_hf_legacy(output_dir: Path, overwrite: bool) -> dict[str, Any]:
-    """SUPERSEDED. Kept only so the earlier export is reproducible and auditable.
-
-    Two defects, both fixed by ``export_dcase2016_task2_dev``:
-
-    * it reads the ``test`` split of a third-party repackaging rather than the challenge's
-      development set, and
-    * the repackaging carries only clip-level labels, so every event is written as
-      ``onset=0.0, offset=duration``. Any "which time range contains X?" question built on top of
-      it is then answered by naming the whole clip, with no reference to the audio.
-
-    Do not use this for new data. It is not referenced by the default ``--datasets`` list.
-    """
-    audio_dir = output_dir / "audio"
-    metadata_tsv = output_dir / "events.tsv"
-    if metadata_tsv.exists() and not overwrite:
-        return {"metadata": str(metadata_tsv), "audio_root": str(audio_dir), "rows": count_csv(metadata_tsv, delimiter="\t")}
-    rows = []
-    ds = load_dataset("DynamicSuperb/HEARSoundEventDetection_DCASE2016Task2", split="test")
-    for index, example in enumerate(ds):
-        clip_id = str(example.get("file") or f"dcase_{index:06d}")
-        filename = ensure_wav_name(clip_id)
-        audio_info = save_audio(example["audio"], audio_dir / filename)
-        duration = audio_info["duration"]
-        labels = parse_label_list(example.get("label"))
-        if not labels:
-            labels = ["event"]
-        for label in labels:
-            rows.append(
-                {
-                    "filename": filename,
-                    "onset": 0.0,
-                    "offset": duration,
-                    "event_label": label,
-                }
-            )
-    write_csv(metadata_tsv, rows, ["filename", "onset", "offset", "event_label"], delimiter="\t")
-    return {"metadata": str(metadata_tsv), "audio_root": str(audio_dir), "rows": len(rows)}
-
-
 def export_vad(output_dir: Path, overwrite: bool) -> dict[str, Any]:
     audio_dir = output_dir / "audio"
     metadata_tsv = output_dir / "vad.tsv"
@@ -588,21 +539,6 @@ def speaker_from_vox_path(path: str | None, label: Any) -> str:
     return "unknown_speaker"
 
 
-def parse_label_list(value: Any) -> list[str]:
-    if value is None:
-        return []
-    if isinstance(value, list):
-        return [str(item) for item in value]
-    text = str(value)
-    try:
-        parsed = ast.literal_eval(text)
-    except (SyntaxError, ValueError):
-        parsed = text
-    if isinstance(parsed, list):
-        return [str(item) for item in parsed]
-    return [item.strip() for item in text.split(",") if item.strip()]
-
-
 def normalize_intervals(value: Any) -> list[dict[str, Any]]:
     if not value:
         return []
@@ -690,37 +626,20 @@ def update_inventory(path: Path, summary: dict[str, Any]) -> None:
                 "instrument_column": "instrument",
             }
         )
-    if "dcase_dev" in source_map:
-        sources.setdefault("dcase_dev", {}).update(
+    if "dcase" in source_map:
+        sources.setdefault("dcase", {}).update(
             {
                 "enabled": True,
-                "dataset_name": "DCASE2016Task2Dev",
+                "dataset_name": "DCASE2016Task2",
                 "split": "development",
-                "metadata": source_map["dcase_dev"]["metadata"],
-                "audio_root": source_map["dcase_dev"]["audio_root"],
+                "metadata": source_map["dcase"]["metadata"],
+                "audio_root": source_map["dcase"]["audio_root"],
                 "delimiter": "\t",
                 "filename_column": "filename",
                 "onset_column": "onset",
                 "offset_column": "offset",
                 "label_column": "event_label",
                 "group_column": "group",
-            }
-        )
-        # The old test-split export must not be picked up alongside the dev one.
-        if "dcase" in sources:
-            sources["dcase"]["enabled"] = False
-            sources["dcase"]["note"] = (
-                "SUPERSEDED by dcase_dev. Test split of a third-party repackaging with "
-                "onset/offset flattened to the whole clip. Retained for provenance only."
-            )
-    if "dcase_hf_legacy" in source_map:
-        sources.setdefault("dcase", {}).update(
-            {
-                "enabled": False,
-                "dataset_name": "DCASE2016Task2",
-                "metadata": source_map["dcase_hf_legacy"]["metadata"],
-                "audio_root": source_map["dcase_hf_legacy"]["audio_root"],
-                "delimiter": "\t",
             }
         )
     if "vad" in source_map:

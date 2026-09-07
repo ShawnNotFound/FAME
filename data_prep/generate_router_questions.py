@@ -70,7 +70,6 @@ DOMAIN_BY_DATASET = {
     "AudioSet": "sound",
     "ESC50": "sound",
     "DCASE2016Task2": "sound",
-    "DCASE2016Task2Dev": "sound",
     "SyntheticTemporalRelation": "sound",
     "SyntheticTemporalRelationV2": "sound",
     "NSynthInstrument": "music",

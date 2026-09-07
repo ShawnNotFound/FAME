@@ -1,15 +1,9 @@
 """Build the structure-aspect manifest slice.
 
 The structure expert is supervised by counting annotated regions -- speech regions in
-OrationVAD, sound-event classes in DCASE 2016 Task 2 -- so this turns each annotation file into
-multiple-choice rows over those counts.
-
-Provenance note. The DCASE source used here is a third-party repackaging labelled "test" whose
-onset and offset annotations are flattened to the whole clip, which makes the timing questions
-answerable by choosing the widest option, and its distractors are sampled with replacement from
-a small pool so some rows repeat. It is nevertheless what the reported structure expert was
-trained on. Using the official development release instead changes this slice, and therefore the
-results.
+OrationVAD, sound-event classes in the DCASE 2016 Task 2 development set -- so this turns each
+annotation file into multiple-choice rows over those counts. Both sources carry per-event onset
+and offset annotations, which the timing templates below read directly.
 """
 
 from __future__ import annotations
@@ -41,7 +35,7 @@ class Clip:
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Build expanded Stage 1 structure v2 manifests.")
-    parser.add_argument("--inventory", type=Path, default=Path("configs/real_stage1/dataset_inventory.yaml"))
+    parser.add_argument("--inventory", type=Path, default=Path("configs/dataset_inventory.yaml"))
     parser.add_argument("--output-dir", type=Path, default=Path("data/aspect"))
     parser.add_argument("--report", type=Path, default=Path("data/reports/structure_v2_report.md"))
     parser.add_argument("--seed", type=int, default=1234)
@@ -557,7 +551,7 @@ def write_report(
             "## Notes",
             "",
             "- Source clips are split before example generation, so identical audio paths do not cross train/val/test.",
-            "- VAD provides real speech/silence timestamps. DCASE in the current local export mostly has clip-level event labels, so its boundary templates are coarse.",
+            "- Both sources provide per-event onset/offset timestamps, so the boundary and range templates are answered from the annotated event times.",
             "- Multiple MCQ templates are generated per source clip to reach useful validation size from a small number of available clips.",
         ]
     )

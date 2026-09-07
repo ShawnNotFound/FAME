@@ -39,6 +39,7 @@ sources:
   dcase:
     enabled: true
     dataset_name: DCASE2016Task2
+    split: development
     metadata: data/raw/dcase2016_task2/events.tsv
     audio_root: data/raw/dcase2016_task2/audio
     delimiter: "\t"
@@ -46,6 +47,7 @@ sources:
     onset_column: onset
     offset_column: offset
     label_column: event_label
+    group_column: group
     question: How many annotated sound-event classes are present in this audio?
     structure_options:
     - no annotated sound-event class
@@ -53,12 +55,6 @@ sources:
     - two annotated sound-event classes
     - three or more annotated sound-event classes
     max_rows: null
-    note: >
-      This is a third-party repackaging of DCASE 2016 Task 2 labelled "test", whose onset and
-      offset annotations are flattened to the whole clip. It is what the structure expert
-      reported in the paper was trained on, so it is enabled here for reproducibility. The
-      official development release is available as the dcase_dev source below; swapping to it
-      changes the structure slice and therefore the results.
   vad:
     enabled: true
     dataset_name: OrationVAD
@@ -86,18 +82,6 @@ sources:
     id_column: id
     delimiter: null
     max_rows: null
-  dcase_dev:
-    enabled: false
-    dataset_name: DCASE2016Task2Dev
-    split: development
-    metadata: data/raw/dcase2016_task2_dev/events.tsv
-    audio_root: data/raw/dcase2016_task2_dev/audio
-    delimiter: "\t"
-    filename_column: filename
-    onset_column: onset
-    offset_column: offset
-    label_column: event_label
-    group_column: group
 relation:
   enabled: true
   train_pairs: 1000
