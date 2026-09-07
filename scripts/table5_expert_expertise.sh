@@ -9,7 +9,7 @@
 source scripts/common.sh
 S2=configs/stage2_qwen2audio.yaml
 CKPT=${CKPT:-$RUNS/fame/qwen2audio/high/step_002000.ckpt}
-MCQ=data/ood_probe/manifests_mcq
+MCQ=data/ood_data/manifests_mcq
 D=$PREDS/expert_expertise
 mkdir -p "$D"
 

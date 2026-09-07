@@ -30,7 +30,7 @@ from __future__ import annotations
 import json, random, collections, hashlib
 from pathlib import Path
 
-ROOT = Path("data/ood_probe")
+ROOT = Path("data/ood_data")
 MAN = ROOT / "manifests"
 OUT = ROOT / "manifests_mcq"
 LETTERS = "ABCD"

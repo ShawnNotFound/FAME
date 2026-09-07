@@ -14,7 +14,7 @@ Splits are chosen so the probe cannot win by memorising a nuisance identity:
 import json, re, random, collections, io
 from pathlib import Path
 
-ROOT = Path("data/ood_probe")
+ROOT = Path("data/ood_data")
 OUT = ROOT / "manifests"
 OUT.mkdir(parents=True, exist_ok=True)
 SEED = 1234

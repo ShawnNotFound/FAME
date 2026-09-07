@@ -52,9 +52,9 @@ python data_prep/build_mmau_manifest.py     # MMAU-Pro,     3,336
 python data_prep/build_benchmarks.py        # MuCho Music,  1,187 · Clotho AQA, 620
 python data_prep/build_adqa_manifest.py     # ADQA,         2,872
 
-python data_prep/ood_probe/fetch_datasets.py
-python data_prep/ood_probe/build_manifests.py
-python data_prep/ood_probe/build_mcq.py
+python data_prep/ood_data/fetch_datasets.py
+python data_prep/ood_data/build_manifests.py
+python data_prep/ood_data/build_mcq.py
 ```
 
 The four benchmark manifests are referred to below as:
@@ -262,12 +262,12 @@ Four correctness runs from the same Table 2 row-4 checkpoint, differing only in 
 ### Table 5 — per-expert competence on matched corpora
 
 No training. Seven evaluation calls per corpus, over the four manifests in
-`data/ood_probe/manifests_mcq/`:
+`data/ood_data/manifests_mcq/`:
 
 ```bash
 python -m fame.eval.eval_fame --config configs/stage2_qwen2audio.yaml \
   --ckpt runs/fame/qwen2audio/high/step_002000.ckpt \
-  --manifest data/ood_probe/manifests_mcq/event_urbansound8k_mcq.jsonl \
+  --manifest data/ood_data/manifests_mcq/event_urbansound8k_mcq.jsonl \
   --benchmark event_urbansound8k --max-seconds 30 \
   --force-expert event --dump preds/expert_expertise/event_urbansound8k__event.jsonl
 ```

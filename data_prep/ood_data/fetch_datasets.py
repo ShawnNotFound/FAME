@@ -21,7 +21,7 @@ Set HF_HOME to control where the hub cache lands.
 import os, sys, subprocess, zipfile
 from pathlib import Path
 
-ROOT = Path("data/ood_probe")
+ROOT = Path("data/ood_data")
 # set HF_HOME to control where downloads are cached
 ROOT.mkdir(parents=True, exist_ok=True)
 
